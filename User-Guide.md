@@ -143,7 +143,7 @@ These options affect the way the notes look. Some of these options can be overri
   * **Velocity Intensity**  
 How much the note's velocity affects the brightness of the color of the note. 1 means that a note of velocity 1 will be black and velocity 127 will be the track color, 0 means the notes will always be the track color regardless of velocity.
   * **Note Sides**  
-Makes the notes triangles, or pentagons, or anything up to an octagon. **Changing this will overwrite individual track settings**.
+Makes the notes triangles, or pentagons, or anything up to an octagon.
   * **Note Rotation**  
 Rotates the note shapes.
   * **Height**  
@@ -184,7 +184,7 @@ These options affect the way the notes look. Some of these options can be overri
   * **Velocity Intensity**  
 How much the note's velocity affects the brightness of the color of the note. 1 means that a note of velocity 1 will be black and velocity 127 will be the track color, 0 means the notes will always be the track color regardless of velocity.
   * **Note Sides**  
-Makes the notes triangles, or pentagons, or anything up to an octagon. **Changing this will overwrite individual track settings**.
+Makes the notes triangles, or pentagons, or anything up to an octagon.
   * **Note Rotation**  
 Rotates the note shapes.
   * **Height**  
@@ -225,7 +225,7 @@ These options affect the way the notes look. Some of these options can be overri
   * **Velocity Intensity**  
 How much the note's velocity affects the brightness of the color of the note. 1 means that a note of velocity 1 will be the inactive note color when played and velocity 127 will be full brightness when played, 0 means the notes will always be the full brightness regardless of velocity.
   * **Note Sides**  
-Makes the notes triangles, or pentagons, or anything up to an octagon. **Changing this will overwrite individual track settings**.
+Makes the notes triangles, or pentagons, or anything up to an octagon.
   * **Note Rotation**  
 Rotates the note shapes.
   * **Note Size**  
