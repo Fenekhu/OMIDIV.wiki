@@ -114,3 +114,123 @@ If you're advanced enough to be messing with this, you can probably figure out t
 **Reset** resets the encoding command to its default value in case you change it. As of writing, this is the default value:  
 `-loglevel error -f rawvideo -vcodec rawvideo -framerate %framerate% -pix_fmt argb -s %video_size% -i - -vf "vflip" -pix_fmt %pix_fmt% -c:v %vcodec% -crf %crf% "%outfile%.%file_ext%"`  
 Lastly, I'm aware that editing this is a pain both because of the way the UI library (DearImGui) handles multiline textboxes (it doesnt) and the fact that it doesn't block your input from the rest of OMIDIV (so typing a space will also start playing... yeah its bad), which is a bug in the the way the UI library interacts with Unity. I recommend copying the command to some text field in some other program and editing it there, then copying it back.
+
+# Visualizations
+
+Visualizations can be switched from the View menu at the top.
+
+## Standard 3D
+
+The standard 3D visualization you'll have seen in programs like MidiTrail.  
+Most of the input fields accept negative values, leading to fun effects. For example, you can invert the entire pitch range with a negative Height and Vertical Spacing. Combine that with a 270 degree camera roll for a piano-from-above type view.
+
+### Midi Controls
+
+* **Played Note Alpha**  
+Once a note has finished playing, it will become mostly transparent. This is how transparent. 0 will make the notes completely disappear after being played, while 1 will make them look the same as unplayed notes.
+* **Track Depth Spacing**  
+The amount of spacing between different midi tracks. This can be negative. 
+* **Tracks**  
+Here you can reorder, disable, and change options for individual tracks. Some options here will be track-specific overrides for options found in **Note Options**.
+  * **Track Color**  
+Change the color of the track.
+  * **Length Factor** and **Note Sides**  
+See **Note Options** below.
+  * **Pitch offset**  
+Allows you to vertically shift the notes in a track. Can be useful if a lot of tracks play in the same octave.
+* **Note Options**  
+These options affect the way the notes look. Some of these options can be overriden per track in the track menu. **Changing the option here will reset any overrides in the track menu!** This behavior will likely be changed in the future so that changing the note options only changes tracks which have the same value, keeping overriden individual track options the same.  
+  * **Velocity Intensity**  
+How much the note's velocity affects the brightness of the color of the note. 1 means that a note of velocity 1 will be black and velocity 127 will be the track color, 0 means the notes will always be the track color regardless of velocity.
+  * **Note Sides**  
+Makes the notes triangles, or pentagons, or anything up to an octagon. **Changing this will overwrite individual track settings**.
+  * **Note Rotation**  
+Rotates the note shapes.
+  * **Height**  
+The cross-sectional size of a note. This is going to be changed to `Size`.
+  * **Length Factor**  
+Horizontally scales notes and playspeed to match. For example, increasing this will make your playback look faster.
+  * **Horizontal Spacing**  
+How much space is added between notes, so that notes that are immediately next to each other don't just look like one long note.
+  * **Vertical Spacing**  
+The amount of space between notes of consecutive pitches.
+
+## Circle 3D
+
+Notes are placed radially instead of vertically like in Standard 3D. The radius is based on the track number, while the arc spacing between notes is based on the range of the notes within the track.  
+
+Recommended camera settings for this are a default position of (-8, 0, 0) and an orientation of (0, 90, 0). This will be made the default default settings in the future.
+
+### Midi Controls
+
+* **Played Note Alpha**  
+Once a note has finished playing, it will become mostly transparent. This is how transparent. 0 will make the notes completely disappear after being played, while 1 will make them look the same as unplayed notes.
+* **Track Start Radius**  
+The radius of the first track.
+* **Track Radius Delta**  
+The difference in radius between tracks. Positive numbers make tracks go outward, while negative numbers make tracks go inward.
+* **Angle Offset**  
+Rotates the entire visualization.
+* **Tracks**  
+Here you can reorder, disable, and change options for individual tracks. Some options here will be track-specific overrides for options found in **Note Options**.
+  * **Track Color**  
+Change the color of the track.
+  * **Length Factor** and **Note Sides**  
+See **Note Options** below.
+  * **Angle Offset**  
+Rotates the track.
+* **Note Options**  
+These options affect the way the notes look. Some of these options can be overriden per track in the track menu. **Changing the option here will reset any overrides in the track menu!** This behavior will likely be changed in the future so that changing the note options only changes tracks which have the same value, keeping overriden individual track options the same.  
+  * **Velocity Intensity**  
+How much the note's velocity affects the brightness of the color of the note. 1 means that a note of velocity 1 will be black and velocity 127 will be the track color, 0 means the notes will always be the track color regardless of velocity.
+  * **Note Sides**  
+Makes the notes triangles, or pentagons, or anything up to an octagon. **Changing this will overwrite individual track settings**.
+  * **Note Rotation**  
+Rotates the note shapes.
+  * **Height**  
+The cross-sectional size of a note. This is going to be changed to `Size`.
+  * **Length Factor**  
+Horizontally scales notes and playspeed to match. For example, increasing this will make your playback look faster.
+  * **Horizontal Spacing**  
+How much space is added between notes, so that notes that are immediately next to each other don't just look like one long note.
+
+## Circle 2D
+
+Each pitch used in each track is represented by a shape. Those shapes are arranged in a circle like in Circle 3D. When that pitch is played, the shape lights up.
+
+### MIDI Controls
+
+* **Track Start Radius**  
+The radius of the first track.
+* **Track Radius Delta**  
+The difference in radius between tracks. Positive numbers make tracks go outward, while negative numbers make tracks go inward.
+* **Angle Range**  
+The range of the arc that the notes form. 360 makes the notes form a circle, 180 makes them form a half-circle that will probably look like a rainbow if you use the default colors. See also **Align Ends**.
+* **Angle Offset**  
+Rotates the entire visualization.
+* **Align Ends**
+Adjusts the way the angle between notes for each track is calculated. When checked, the highest note in the track will be at **Angle Range** degrees. If your **Angle Range** is 360, you probably want this disabled, and if its not 360, you probably want this enabled.
+* **Tracks**  
+Here you can reorder, disable, and change options for individual tracks. Some options here will be track-specific overrides for options found in **Note Options**.
+  * **Track Color**  
+Change the color of the track.
+  * **Angle Offset**  
+Rotates the track.
+  * **Angle Range**
+See **Angle Range** above. To-do: add an **Align Ends** option here.
+  * **Note Sides**  
+See **Note Options** below.
+* **Note Options**  
+These options affect the way the notes look. Some of these options can be overriden per track in the track menu. **Changing the option here will reset any overrides in the track menu!** This behavior will likely be changed in the future so that changing the note options only changes tracks which have the same value, keeping overriden individual track options the same.  
+  * **Velocity Intensity**  
+How much the note's velocity affects the brightness of the color of the note. 1 means that a note of velocity 1 will be the inactive note color when played and velocity 127 will be full brightness when played, 0 means the notes will always be the full brightness regardless of velocity.
+  * **Note Sides**  
+Makes the notes triangles, or pentagons, or anything up to an octagon. **Changing this will overwrite individual track settings**.
+  * **Note Rotation**  
+Rotates the note shapes.
+  * **Note Size**  
+The size of a note.
+  * **Note Alpha**  
+The opacity of inactive notes.
+  * **Fade Time**  
+After a note is no longer being played, it will fade out instead of immediately deactivating.
