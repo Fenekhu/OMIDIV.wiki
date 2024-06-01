@@ -208,7 +208,7 @@ The difference in radius between tracks. Positive numbers make tracks go outward
 The range of the arc that the notes form. 360 makes the notes form a circle, 180 makes them form a half-circle that will probably look like a rainbow if you use the default colors. See also **Align Ends**.
 * **Angle Offset**  
 Rotates the entire visualization.
-* **Align Ends**
+* **Align Ends**  
 Adjusts the way the angle between notes for each track is calculated. When checked, the highest note in the track will be at **Angle Range** degrees. If your **Angle Range** is 360, you probably want this disabled, and if its not 360, you probably want this enabled.
 * **Tracks**  
 Here you can reorder, disable, and change options for individual tracks. Some options here will be track-specific overrides for options found in **Note Options**.
@@ -216,7 +216,7 @@ Here you can reorder, disable, and change options for individual tracks. Some op
 Change the color of the track.
   * **Angle Offset**  
 Rotates the track.
-  * **Angle Range**
+  * **Angle Range**  
 See **Angle Range** above. To-do: add an **Align Ends** option here.
   * **Note Sides**  
 See **Note Options** below.
