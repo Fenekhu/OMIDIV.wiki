@@ -1,1 +1,2 @@
-Here you will find the user guides for both regular use and working with the source.
+[User Guide](https://github.com/TheGoldenProof/OMIDIV/wiki/User-Guide) - For regular users that use the releases of this repository.  
+[Developer Guide](https://github.com/TheGoldenProof/OMIDIV/wiki/Developer-Guide) - For people who want to work with the OMIDIV Unity project. You should know how to use Unity and C#.
