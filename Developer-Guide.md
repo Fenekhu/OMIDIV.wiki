@@ -6,10 +6,10 @@ In this development guide, I will try to go into detail about how specific thing
 
 This guide assumes you have knowledge of Unity and Dear ImGui.
 
-## Setup
+# Setup
 Setup instructions are to-do. I haven't tried cloning the repository yet, but it should be as simple as installing Unity editor and cloning the repo and adding it to Unity Hub. I occasionally update the editor version. Currently, the Unity version is 2023.2.20f1. In the event that the setup is not straightforward and you have errors, make an issue and I will start looking into it.
 
-## OMIDIV Structural Overview
+# OMIDIV Structural Overview
 
 In general, OMIDIV works like this:  
 * Each visualization is a Unity scene, and will be the only loaded scene at a time.  
@@ -19,48 +19,48 @@ In general, OMIDIV works like this:
 * Those components do things when certain events happen, such as restarting the audio when the restart event is triggered.
 * The `Required` prefab contains things required for the scene to function properly, and should be included in every visualization scene, and only once.
 
-## OMIDIV Startup
+# OMIDIV Startup
 
 The first scene you should see when opening the project is `#Loading` scene. It is the startup scene, and contains two objects. One, `SceneRegisterer`, has a single script which purpose is to look at all the scenes in the build settings, figure out which ones are midi visualizations, and add them to a list that is what shows when you click on the View menu in the client. The other, ImGui, is responsible for the entire UI. The ImGui object is set to persist across scenes. (Note that this object also has an inactive camera child object because the Dear ImGui script requires but curiously does not use it). When the loading scene has finished gathering all the scenes, it switches to the first scene, which will by default be the first valid scene in the build list (probably Standard3D). You can override this with a field on the `SceneRegisterer` object.  
 
-## `ConfigTag`s and Config
+# `ConfigTag`s and Config
 
 Once the visualization scene is loaded, there will be a few objects in the scene, most of them prefabs. Some of them will have a specific value overridden on them: The `ConfigTag`. If this isn't unique, for example, if you changed the `s3d` tag on the Standard3D camera to `c3d` (whats used for Circle3D), then the camera's default position would be the same between scenes, which is probably not what you want to happen for something like a camera. On the other hand, some components do share config tags across scenes. Most (in fact, currently all) of these are because they don't save any config to a config file, but may be used if you have a component with global settings that you think should apply to all scenes it's in.  
 
 The way Config works in OMIDIV isn't exactly a "global persistent settings". Well, you could use it as a form of global settings, but they aren't persistent, meaning they won't be saved and loaded when you close and open OMIDIV. They are only saved and loaded from the File menu, and the reason for this is that the Config was meant to be "per-midi", meaning something you would save alongside each midi you visualize so that you can easily recreate the visualization without having to remember all of your settings yourself.  
 For persistent settings, use Unity's `PlayerPrefs` persistent small data class. See [`FFmpegWrapper2`'s config functions](https://github.com/TheGoldenProof/OMIDIV/blob/04668c57abd39a234b76f46a129f0be4ad2f0d13/Assets/Scripts/VideoExport/FFmpegWrapper2.cs#L237) for an example. That is used so that the recording settings are retained after closing OMIDIV.  
 
-### How does the Config class actually work?
+## How does the Config class actually work?
 
 The config class is effectively a wrapper around a map that maps a string to an array of bytes with functions to write and read this map to and from a binary file. (Side note: config files are not transferable across systems with different endianness. Not that it matters, because OMIDIV only supports little endian systems because midi files are written in big-endian and reversed by the midi parser. Not that that matters either, because most processors are little-endian anyway, unless you're trying to run this on a spaceship.) The format for these binary files is relatively simple: first there's a byte with the length of any header information in bytes, which is currently only 1. The only byte in the header comes next, the config version, which is currently 2. That way OMIDIV can still read older versioned config files if this format should change. If this format should change, those two bytes are (probably) guaranteed to be first. Next is the map. For each thing in the map, the key is written with its length prepended ([see here](https://learn.microsoft.com/en-us/dotnet/api/system.io.binarywriter.write?view=net-8.0#system-io-binarywriter-write(system-string))) (also, the difference between config version 1 is that it used null-terminated strings. OMIDIV-CPP used this). After the config key is the value, also with its length prepended with an unsigned 4-byte integer just like the strings. And that's it.
 
-## Video Export
+# Video Export
 
 A lot of the funkiness that goes on in OMIDIV is to support the way that video exporting works. Here I will go over how frames are sent from Unity to FFmpeg, and how the simulation changes to match the maximum framerate to create lagless videos.
 
-### The Unity Renderer Side
+## The Unity Renderer Side
 
 Here's the idea: Unity has a thing called Render Features and Render Passes. These are processors that can work with the graphics from a camera. They unfortunately don't have direct access to the pixels of a frame, which is kept on the GPU, and reading an entire frame of pixels from the GPU on demand is slow. Instead, render passes just send commands to the GPU to do things. That said, Unity does give you the ability to tell the GPU "hey, whenever its convenient for you, will you send me this frame?" through the `AsyncGPUReadback` class, which you can see used [here](https://github.com/TheGoldenProof/OMIDIV/blob/1dbd58db0c1eda62da90ee916f7bbca70927db82/Assets/Scripts/VideoExport/FFmpegRenderFeature.cs#L22).  
 Now, there's a few quirks with this function:  
 First, if you want to process things first, such as resizing the frame, changing from linear colorspace to sRGB, and changing the format the pixels are stored in, all of which need to be done, you have to tell the gpu to copy the frame to a different block of data (a texture) and then retrieve that from the GPU.  
 The other, considerably more annoying quirk of `AsyncGPUReadback` is that it doesn't retrieve the frames in order. It will be roughly in order, but one or two frames may be shuffled around. (My theory for what causes this is that if the readback happens frequently, it will wait and send 2-4 back at once, which may cause the callback function to be called out of order). Because of this, we have to keep track of the frame number for each request, and then store and reorder them. This is done in `FFmpegWrapper2`.
 
-### The FFmpeg Side
+## The FFmpeg Side
 
 When playback starts with recording enabled, the `VideoRecorder` will start ffmpeg and tells it roughly this through the command line: "I will be giving you raw frames through this the Standard Input. These frames will be (some dimensions) and an array of ARGB32 pixels. Output a video with X frames per second using ... video format." (Going from 0 FFmpeg experience to crafting this command was by far the hardest part of implementing video rendering, and took me months). Then, the when the render feature sees that we're recording, it will start sending completed frames to the `FFmpegWrapper2` along with their frame number. These frames get stored in a buffer based on the frame number, and when the buffer is full (specifically, when we receive a frame outside of the buffer), we write all the in-order frames to FFmpeg's Standard Input, then clear those frames from the buffer, then move all the frames still waiting on earlier frames forward, then finally write the new frame into the buffer. The wrapper also has the infrastructure to support reencoding the video afterwards, such as to reduce the file size, but this is currently not used (you can do that yourself). 
 
-### The Unity Gameplay Loop and Recording
+## The Unity Gameplay Loop and Recording
 
 The purpose of including the video export feature was that not everyone has computers powerful enough to either render at smooth framerates or do so while running a screen recording software like OBS. Additionally, its possible that future or user visualizations could be graphically or processingly intensive, or that you want to render a midi with 3 million notes smoothly. The point is: the recording needed to be framerate dependent. Normally, most game engines provide a dynamic frame delta time that is based on the current frame rate, so that if your game slows down, you can "skip" time to catch up. But now, we don't want to skip anything. The solution to this turned out to be relatively straightforward: When playing normally, use the dynamic frame delta time so that timing doesn't desync with audio; When recording, use a constant frame delta time equal to `1/recording framerate` so that every frame in the video will have the exactly correct duration and nothing will jump. While this will cause the playback speed to no longer be "realtime", thats okay because A) we dont record audio anyway and B) if the actual framerate is faster than the video framerate, then the video will export faster than the midi takes to play. If you uncap the framerate, then the video will export as fast as it can possibly render.
 
-## The OMIDIV Update Loop
+# The OMIDIV Update Loop
 
 Because its related to some things that were talked about just above, I think I should go over this as well.
 
 There's a lot of background that could be said here about how OMIDIV got to this system to the place that its at, but it all boils down to this. Midis typically express time in a whole number of ticks, which itself is a subdivision of a quarter note, and can be different for every midi (its usually 48 or 96 ticks per quarter note). The problem with ticks is that the duration in seconds of one tick isn't constant throughout the piece, because the duration of a quarter note can change if the tempo changes. Well, for the Midi Delay to work properly, I needed to be able to covert from seconds to ticks while keeping tempo changes in mind, which is done with this [`MicrosToTicks`](https://github.com/TheGoldenProof/OMIDIV/blob/c02a837e22bb751a68db1ab84372a82db1aec386/Assets/Scripts/MidiManager.cs#L116) function. The next important bit is that in visualizations like Standard3D and Circle3D, the note length is based on the note's length in ticks. This is so that a quarter note will always be the same length, regardless of the tempo. That way, when the tempo changes, the movement speed changes instead of the note lengths. (That said, each note stores is duration in microseconds, so if you wanted to make a visualization with constant movespeed and the notes stretch or shrink to match, you can do that). Now, we must move the notes by 1 tick per tick. Previously, this was done by moving the notes one tick in the FixedUpdate loop which itself would be called every midi tick. Unfortunately though, that got messy, and since I already had the infrastructure to convert seconds to ticks, now notes are moved in Update, with the time-per-frame in seconds converted to ticks.  
 Something important I should mention here is that the visuals are actually moved with the [`MovePlay`](https://github.com/TheGoldenProof/OMIDIV/blob/3f4e4609fd30cc5dae5ee3fbf18f8f5d162fdc99/Assets/Scripts/RenderScenes/VisualsComponent.cs#L44) function, which is called in Update, but only when the visualization is playing. It is also called when the Midi Delay is changed.
 
-## Creating Your Own Visualization Scene
+# Creating Your Own Visualization Scene
 
 If any of this part is confusing, you can always compare it to existing scenes. That said, do let me know and I will edit this to make things clearer. That goes for anything in the documentation and guides really.
 
@@ -69,7 +69,7 @@ Next, create a C# script that inherits from `VisualsComponent`. I recommend putt
 Now, when it comes to making these components, you'll notice there is a lot of similar code in my visualizations. I wanted to give you as much freedom with how you make your visualizations as possible. If you don't need to track the currently playing notes, you don't have to. Or maybe you do, but you need to track them in a special way, like how Circle2D does to have the notes fade out. Or maybe you just want to copy and paste the tried and true loop that the other visualizations use. As much as boiler-plate and copy-pasting code should be reduced, it comes with a tradeoff. That tradeoff is an increased "behind the scenes" complexity, as well as it becoming much more difficult for you to replace default behaviors.  
 Anyway, because of that, there isn't much I can really tell you how to do at this point, because what you make is now mostly up to your creativity, programming skill, and unity knowledge. Please refer to the existing visualizations if needed. (Side note: I think you can have multiple `VisualsComponent`s in a scene).
 
-### Creating Your Own Components
+## Creating Your Own Components
 
 Your visualization may need additional components, or a variation of some existing component, or maybe your visuals component is just getting too big and it would make sense to separate some independent functionality out. (Would you believe it if I told you that once upon a time, all the prefab components were once part of the component that made the visualization? Yes, it was responsible for the camera, the audio, the everything, when it really didn't need to be).  
 Creating your own `OmidivComponent` implementation should be fairly easy. The `OmidivComponent` gathers a bunch of events from around OMIDIV and turns them into overridable functions so you don't have to worry about subscribing and unsubscribing to them yourself. Of course, strictly speaking, you don't *need* to inherit from `OmidivComponent` if you just want to subscribe to the events yourself. Either way, you can look at other components for reference on what kinds of things to do in what functions.
