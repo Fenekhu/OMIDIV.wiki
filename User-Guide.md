@@ -1,6 +1,6 @@
 # Installation
 
-See the [releases](https://github.com/TheGoldenProof/OMIDIV/releases) page for the latest releases. There should be ZIPs and installers for Windows, which is currently the only supported platform.
+See the [releases](https://github.com/Fenekhu/OMIDIV/releases) page for the latest releases. There should be ZIPs and installers for Windows, which is currently the only supported platform.
 
 # Application
 
