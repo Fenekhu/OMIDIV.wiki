@@ -7,7 +7,7 @@ In this development guide, I will try to go into detail about how specific thing
 This guide assumes you have knowledge of Unity and Dear ImGui.
 
 # Setup
-Setup instructions are to-do. I haven't tried cloning the repository yet, but it should be as simple as installing Unity editor and cloning the repo and adding it to Unity Hub. I occasionally update the editor version. Currently, the Unity version is 2023.2.20f1. In the event that the setup is not straightforward and you have errors, make an issue and I will start looking into it.
+Setup instructions are to-do. I haven't tried cloning the repository yet, but it should be as simple as installing Unity editor and cloning the repo and adding it to Unity Hub. I occasionally update the editor version. Currently, the Unity version is 2023.2.22f1. In the event that the setup is not straightforward and you have errors, make an issue and I will start looking into it.
 
 If you make a public fork of this repository, you may want to modify the update checker to point towards your own releases. That can be found in the `Assets/Scripts/PersistenGUI.cs` file. Particularly [this line](https://github.com/Fenekhu/OMIDIV/blob/81890879d2e5af7444361d48b378a900c74c513e/Assets/Scripts/PersistentGui.cs#L210) which gets the list of releases from this github repository.
 
