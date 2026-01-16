@@ -87,15 +87,14 @@ It uses FFmpeg to do this, and due to licensing reasons, the FFmpeg executable i
 **The Video Recorder WILL record the UI!!**. It is recommended to toggle the UI off by pressing F1 before recording.
 
 * **Record on play**  
-If checked, OMIDIV will play in recording mode. Starting playback with space will start the recording, and stopping playback will also stop the recording. Currently, audio is not recorded, but is a planned feature.  
-The playback may look strange, but that is because the playback moves to the next video frame as soon as the previous has been rendered, instead of matching your monitors framerate as usual. In most cases, that will mean the playback looks faster (with short pauses as ffmpeg processes groups of frames at a time).  
-I hope to replace this checkbox with a button that will automatically play and stop the recording, because stopping the recording at the correct time can be difficult if the recording playback is really fast.
+If checked, OMIDIV will play in recording mode. Starting playback with space will start the recording, and stopping playback will also stop the recording. Currently, audio is not recorded.  
+The playback may look strange, but that is because the playback moves to the next video frame as soon as the previous has been rendered, instead of matching your monitors framerate as usual. In most cases, that will mean the playback looks faster (with short pauses, as ffmpeg processes groups of frames at a time).  
 * **Auto-hide UI**  
-Automatically disables the UI when playback starts while recording. This option will probably be removed since its still visible for the first frame of the recording.
+Automatically disables the UI while recording.
 * **Save Folder**  
 This is the folder that videos will be saved to. Defaults to an OMIDIV subfolder of your video library.
 * **Framerate**  
-The framerate that the video will be recorded at. Currently only supports whole number framerates. (I believe ffmpeg has support for fractional and decimal framerates, as well as some keywords like `ntsc` and `ntsc_film` for drop-frame framerates. Those may be supported in future versions.)
+The framerate that the video will be recorded at. Only supports whole number framerates.
 * **Advanced**  
   * **Recording file extension**  
 Make sure this file extension is compatible with the **Encoding codec**.
@@ -127,7 +126,7 @@ Most of the input fields accept negative values, leading to fun effects. For exa
 ### Midi Controls
 
 * **Played Note Alpha**  
-Once a note has finished playing, it will become mostly transparent. This is how transparent. 0 will make the notes completely disappear after being played, while 1 will make them look the same as unplayed notes.
+Once a note has finished playing, it will blend with the background color. 0 will make the notes completely disappear after being played, while 1 will make them look the same as unplayed notes.
 * **Track Depth Spacing**  
 The amount of spacing between different midi tracks. This can be negative. 
 * **Tracks**  
@@ -139,7 +138,7 @@ See **Note Options** below.
   * **Pitch offset**  
 Allows you to vertically shift the notes in a track. Can be useful if a lot of tracks play in the same octave.
 * **Note Options**  
-These options affect the way the notes look. Some of these options can be overriden per track in the track menu. **Changing the option here will reset any overrides in the track menu!** This behavior will likely be changed in the future so that changing the note options only changes tracks which have the same value, keeping overriden individual track options the same.  
+These options affect the way the notes look. Some of these options can be overriden per track in the track menu. **Changing the option here will reset any overrides in the track menu!**  
   * **Velocity Intensity**  
 How much the note's velocity affects the brightness of the color of the note. 1 means that a note of velocity 1 will be black and velocity 127 will be the track color, 0 means the notes will always be the track color regardless of velocity.
   * **Note Sides**  
@@ -164,7 +163,7 @@ Recommended camera settings for this are a default position of (-8, 0, 0) and an
 ### Midi Controls
 
 * **Played Note Alpha**  
-Once a note has finished playing, it will become mostly transparent. This is how transparent. 0 will make the notes completely disappear after being played, while 1 will make them look the same as unplayed notes.
+Once a note has finished playing, it will blend with the background color. 0 will make the notes completely disappear after being played, while 1 will make them look the same as unplayed notes.
 * **Track Start Radius**  
 The radius of the first track.
 * **Track Radius Delta**  
@@ -180,7 +179,7 @@ See **Note Options** below.
   * **Angle Offset**  
 Rotates the track.
 * **Note Options**  
-These options affect the way the notes look. Some of these options can be overriden per track in the track menu. **Changing the option here will reset any overrides in the track menu!** This behavior will likely be changed in the future so that changing the note options only changes tracks which have the same value, keeping overriden individual track options the same.  
+These options affect the way the notes look. Some of these options can be overriden per track in the track menu. **Changing the option here will reset any overrides in the track menu!**  
   * **Velocity Intensity**  
 How much the note's velocity affects the brightness of the color of the note. 1 means that a note of velocity 1 will be black and velocity 127 will be the track color, 0 means the notes will always be the track color regardless of velocity.
   * **Note Sides**  
@@ -221,7 +220,7 @@ See **Angle Range** above. To-do: add an **Align Ends** option here.
   * **Note Sides**  
 See **Note Options** below.
 * **Note Options**  
-These options affect the way the notes look. Some of these options can be overriden per track in the track menu. **Changing the option here will reset any overrides in the track menu!** This behavior will likely be changed in the future so that changing the note options only changes tracks which have the same value, keeping overriden individual track options the same.  
+These options affect the way the notes look. Some of these options can be overriden per track in the track menu. **Changing the option here will reset any overrides in the track menu!**  
   * **Velocity Intensity**  
 How much the note's velocity affects the brightness of the color of the note. 1 means that a note of velocity 1 will be the inactive note color when played and velocity 127 will be full brightness when played, 0 means the notes will always be the full brightness regardless of velocity.
   * **Note Sides**  
