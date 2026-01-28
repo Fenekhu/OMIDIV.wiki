@@ -8,8 +8,7 @@ See the [releases](https://github.com/Fenekhu/OMIDIV/releases) page for the late
 
 **Pressing F1 will toggle the UI.**  
 
-When you run OMIDIV for the first time, you will see all the UI windows on top of each other. They can be dragged around, and their location will be remembered when you close OMIDIV. You can click the little arrow in the window's title to collapse the window.  
-Note: Currently the sizing of UI elements can be strange. Sometimes they're cut off, or they may or may not resize consistently. Fixing this isn't a high priority as everything is usable, but may be done in the future.  
+When you run OMIDIV for the first time, you will see all the UI windows on top of each other. They can be dragged around or docked, and their location will be remembered when you close OMIDIV. You can click the little arrow in the window's title to collapse the window.  
 In the top left hand corner you will see the main menu bar with file options and view options, which switches the visualization.
 
 Pressing F3 will show the following debug information in the bottom right corner (as well as some other stuff elsewhere):
@@ -82,15 +81,19 @@ OMIDIV has a video export feature that produces lagless videos of your visualiza
 
 It uses FFmpeg to do this, and due to licensing reasons, the FFmpeg executable is not included, and can be obtained by following links [here](https://ffmpeg.org/download.html). It's surprisingly not straightforward, so heres some brief instructions for Windows users: go to the gyan.dev link, scroll down to the "release builds" section, and click "ffmpeg-release-essentials.zip" or (.7z if you have 7zip). From the downloaded file, you will need `ffmpeg.exe` inside the `bin` folder.
 
-**If you have not set up FFmpeg**, the Video Recorder window will say `FFmpeg executable not found.` in red text. There will be some instructions below on where to put the executable. There is an `Open that folder` button that will open the folder where you need to put the executable. On windows, that means put `ffmpeg.exe` in that folder. Once it is in the folder, click `Refresh`. The Video Recorder window should now look different.
+OMIDIV will look for FFmpeg in two places. First, it will check the `OMIDIV_Data/StreamingAssets/ffmpeg` folder in the install location, then it will check the `PATH` environment variable. If FFmpeg isn't found in either place, the Video Recorder window will say `FFmpeg executable not found.` in red text with some instructions for how to put an executable into the StreamingAssets folder. That said, adding FFmpeg to your environment, ie through a package manager, is the recommended approach:
+- Windows: Right click on the home/Windows icon on your task bar and select Terminal. (Terminal (Admin) might be needed if you get a permission error or access denied). Then type `winget install ffmpeg`. Alternatively, you can do `winget install "FFmpeg (Essentials Build)"` for a smaller, less featured version. FFmpeg is also available via other third-party package managers on Windows, but if you have one of those, you probably don't need my instruction on how to use them.
+- MacOS: Install [Homebrew](https://brew.sh/). Follow the instructions on that page to do so. Then in Terminal, run `brew install ffmpeg`.
+- Linux: Use your built-in package manager.
 
-**The Video Recorder WILL record the UI!!**. It is recommended to toggle the UI off by pressing F1 before recording.
+**The Video Recorder WILL record the UI!!**. It is recommended to check the `Auto-hide UI` box or toggle the UI off by pressing F1 before recording.
 
-* **Record on play**  
-If checked, OMIDIV will play in recording mode. Starting playback with space will start the recording, and stopping playback will also stop the recording. Currently, audio is not recorded.  
-The playback may look strange, but that is because the playback moves to the next video frame as soon as the previous has been rendered, instead of matching your monitors framerate as usual. In most cases, that will mean the playback looks faster (with short pauses, as ffmpeg processes groups of frames at a time).  
 * **Auto-hide UI**  
 Automatically disables the UI while recording.
+* **Recording tail time**  
+Waits this many seconds before automatically stopping the recording. For example, the Standard 3D view with a tail time of 0 will end the recording as soon as the last note finishes playing. Adding a tail time will let the note move off screen before ending the recording, making for a less abrupt ending.
+* **Start Recording**
+Hides the UI (if applicable) and then begins recording-mode playback. This button will be replaced with a "Stop Recording" button during recording (the UI must be re-enabled with F1 to see this). Recording can also be stopped with Space bar.
 * **Save Folder**  
 This is the folder that videos will be saved to. Defaults to an OMIDIV subfolder of your video library.
 * **Framerate**  
@@ -111,8 +114,10 @@ Similar to CRF except it doesn't effect the quality (i think?). Faster presets y
 All of the options above are plugged into this command that ffmpeg is run with. Only mess with this if you really know what you're doing. Some parts of this need to not change, such as anything that says `rawvideo` because that has to do with how OMIDIV sends FFMPEG frame data. Also `-pix_fmt argb`, because that is the pixel format that OMIDIV produces to feed to ffmpeg (that said, if you want to have some fun, you can try replacing this with other 32-bits-per-pixel formats to see what happens when ffmpeg reinterprets argb data as something else). Another one that shouldn't be changed is `-vf "vflip"` unless you want the video to be upside down.  
 If you're advanced enough to be messing with this, you can probably figure out that things between the percent signs are replaced with their respective values. the `%video_size%` argument contains the calculated output size, in the format `1920x1080`. The `%outfile%` argument contains the filename and full path of the output file, minus the extension.  
 **Reset** resets the encoding command to its default value in case you change it. As of writing, this is the default value:  
-`-loglevel error -f rawvideo -vcodec rawvideo -framerate %framerate% -pix_fmt argb -s %video_size% -i - -vf "vflip" -pix_fmt %pix_fmt% -c:v %vcodec% -crf %crf% "%outfile%.%file_ext%"`  
+`-loglevel error -f rawvideo -vcodec rawvideo -framerate %framerate% -pix_fmt argb -s %video_size% -i - -pix_fmt %pix_fmt% -c:v %vcodec% -crf %crf% "%outfile%.%file_ext%"`  
 Lastly, I'm aware that editing this is a pain both because of the way the UI library (DearImGui) handles multiline textboxes (it doesnt) and the fact that it doesn't block your input from the rest of OMIDIV (so typing a space will also start playing... yeah its bad), which is a bug in the the way the UI library interacts with Unity. I recommend copying the command to some text field in some other program and editing it there, then copying it back.
+
+**NOTE:** If you find your videos are upside down, add `-vf "vflip" ` to the encoding command in Advanced > Super Advanced. If you don't know where to add it, add it after the `-i - ` towards the middle of the command.
 
 # Visualizations
 
